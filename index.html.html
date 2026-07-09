@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillBridge AI — Product UI Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-900:#0B1D4D;
+    --blue-700:#1E3A8A;
+    --blue-600:#2554E8;
+    --blue-500:#3E7BFA;
+    --blue-100:#E7EFFE;
+    --blue-50:#F4F8FF;
+    --ink:#0F172A;
+    --muted:#64748B;
+    --muted-2:#94A3B8;
+    --line:#E6ECF5;
+    --white:#FFFFFF;
+    --success:#12A150;
+    --success-bg:#E7F8EE;
+    --gold:#F5A623;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,0.04);
+    --shadow-md: 0 10px 30px rgba(20,40,90,0.08);
+    --shadow-lg: 0 20px 50px rgba(20,40,90,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:#EAF0FB;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.display{font-family:'Plus Jakarta Sans',sans-serif;}
+
+  /* ---------- Top jump bar ---------- */
+  .jumpbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:14px 28px;
+    display:flex; align-items:center; gap:18px;
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .jumpbar .brand{
+    display:flex; align-items:center; gap:8px;
+    font-weight:800; font-size:15px; color:var(--blue-900);
+    padding-right:14px; border-right:1px solid var(--line); margin-right:4px;
+    flex-shrink:0;
+  }
+  .brand .logo-dot{
+    width:22px;height:22px;border-radius:7px;
+    background:linear-gradient(135deg,var(--blue-500),var(--blue-700));
+    display:inline-flex;align-items:center;justify-content:center;
+    color:white;font-size:11px;font-weight:800;
+  }
+  .jumplink{
+    font-size:12.5px; font-weight:600; color:var(--muted);
+    padding:7px 13px; border-radius:20px; cursor:pointer;
+    transition:all .15s ease; flex-shrink:0;
+    border:1px solid transparent;
+  }
+  .jumplink:hover{ background:var(--blue-50); color:var(--blue-700); border-color:var(--blue-100);}
+
+  /* ---------- Canvas ---------- */
+  .canvas{ padding:60px 40px 140px; }
+  .frame{ margin-bottom:96px; scroll-margin-top:80px; }
+  .frame-label{
+    display:flex; align-items:baseline; gap:10px;
+    margin:0 0 16px 4px;
+  }
+  .frame-label .fnum{
+    font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:12px;
+    color:var(--white); background:var(--blue-700);
+    width:24px;height:24px;border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .frame-label .ftitle{ font-size:15px; font-weight:700; color:var(--blue-900);}
+  .frame-label .fsub{ font-size:12.5px; color:var(--muted-2); font-weight:500;}
+  .board{
+    background:var(--white);
+    border-radius:20px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(20,40,90,0.05);
+    overflow:hidden;
+    width:100%;
+    max-width:1280px;
+  }
+
+  /* ---------- Shared UI atoms ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    border-radius:11px; padding:11px 20px; cursor:pointer; border:none;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn-primary{ background:var(--blue-600); color:#fff; box-shadow:0 8px 18px rgba(37,84,232,0.28);}
+  .btn-primary:hover{ box-shadow:0 10px 22px rgba(37,84,232,0.36); }
+  .btn-dark{ background:var(--blue-900); color:#fff; }
+  .btn-outline{ background:#fff; color:var(--blue-700); border:1.5px solid var(--blue-100); }
+  .btn-outline:hover{ border-color:var(--blue-500); }
+  .btn-ghost{ background:transparent; color:var(--muted); }
+  .btn-sm{ padding:8px 14px; font-size:12.5px; border-radius:9px;}
+  .btn-block{ width:100%; }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11px; font-weight:700; padding:5px 10px; border-radius:20px;
+  }
+  .badge-blue{ background:var(--blue-100); color:var(--blue-700); }
+  .badge-green{ background:var(--success-bg); color:var(--success); }
+  .badge-gold{ background:#FFF6E5; color:#B9790A; }
+  .badge-gray{ background:#F1F5F9; color:var(--muted); }
+
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius-md);
+    box-shadow:var(--shadow-sm);
+  }
+  .avatar{
+    border-radius:50%; object-fit:cover; flex-shrink:0; background:var(--blue-100);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-weight:700; color:var(--blue-700); font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .tag{
+    display:inline-flex; font-size:11.5px; font-weight:600; color:var(--blue-700);
+    background:var(--blue-50); border:1px solid var(--blue-100);
+    padding:5px 10px; border-radius:8px;
+  }
+  .icon{ width:18px; height:18px; flex-shrink:0; }
+  .stars{ color:var(--gold); font-size:12.5px; letter-spacing:1px; }
+
+  .ring-wrap{ position:relative; display:inline-flex; align-items:center; justify-content:center; }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-label{
+    position:absolute; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; color:var(--blue-900);
+  }
+
+  /* ---------- App shell (dashboards) ---------- */
+  .app{ display:flex; min-height:720px; }
+  .sidebar{
+    width:230px; background:var(--blue-900); color:#fff; flex-shrink:0;
+    padding:22px 16px; display:flex; flex-direction:column; gap:4px;
+  }
+  .sidebar .brand{
+    display:flex; align-items:center; gap:9px; padding:6px 8px 26px;
+    font-weight:800; font-size:14.5px; font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .side-item{
+    display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px;
+    font-size:13px; font-weight:600; color:#B9C6EC; cursor:pointer;
+  }
+  .side-item.active{ background:rgba(255,255,255,0.1); color:#fff; }
+  .side-item .icon{ opacity:.85; }
+  .side-divider{ height:1px; background:rgba(255,255,255,0.08); margin:14px 4px; }
+  .sidebar-bottom{ margin-top:auto; }
+  .side-user{
+    display:flex; align-items:center; gap:10px; padding:12px 8px; border-radius:12px;
+    background:rgba(255,255,255,0.06);
+  }
+  .side-user .name{ font-size:12.5px; font-weight:700; color:#fff; }
+  .side-user .role{ font-size:11px; color:#93A5D4; }
+
+  .main{ flex:1; background:#F7F9FE; min-width:0; }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 30px; border-bottom:1px solid var(--line); background:#fff;
+  }
+  .search{
+    display:flex; align-items:center; gap:9px; background:var(--blue-50);
+    border:1px solid var(--blue-100); border-radius:11px; padding:9px 14px;
+    width:320px; color:var(--muted-2); font-size:13px;
+  }
+  .topbar-right{ display:flex; align-items:center; gap:16px; }
+  .bell{ position:relative; color:var(--muted); }
+  .bell .dot{ position:absolute; top:-2px; right:-2px; width:8px;height:8px;border-radius:50%; background:#EF4444; border:2px solid #fff;}
+  .content{ padding:28px 30px; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px; }
+  .stat-card{ padding:20px; }
+  .stat-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .stat-icon{ width:38px;height:38px;border-radius:10px; display:flex; align-items:center; justify-content:center; }
+  .stat-num{ font-size:26px; font-weight:800; font-family:'Plus Jakarta Sans',sans-serif; color:var(--blue-900); }
+  .stat-label{ font-size:12.5px; color:var(--muted); font-weight:600; margin-top:2px; }
+  .stat-delta{ font-size:11.5px; font-weight:700; color:var(--success); }
+
+  .section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-head h3{ font-size:16px; margin:0; color:var(--blue-900); }
+  .section-head .link{ font-size:12.5px; font-weight:700; color:var(--blue-600); cursor:pointer; }
+
+  ::-webkit-scrollbar{ height:8px; width:8px; }
+  ::-webkit-scrollbar-thumb{ background:#CBD8F5; border-radius:8px; }
+</style>
+</head>
+<body>
+
+<div class="jumpbar" id="jumpbar">
+  <div class="brand"><span class="logo-dot">SB</span> SkillBridge AI</div>
+  <div class="jumplink" onclick="scrollToFrame(0)">01 Home</div>
+  <div class="jumplink" onclick="scrollToFrame(1)">02 Login</div>
+  <div class="jumplink" onclick="scrollToFrame(2)">03 Student Dashboard</div>
+  <div class="jumplink" onclick="scrollToFrame(3)">04 Business Dashboard</div>
+  <div class="jumplink" onclick="scrollToFrame(4)">05 Project Details</div>
+  <div class="jumplink" onclick="scrollToFrame(5)">06 AI Talent Matching</div>
+  <div class="jumplink" onclick="scrollToFrame(6)">07 Profile</div>
+  <div class="jumplink" onclick="scrollToFrame(7)">08 Reviews</div>
+</div>
+
+<div class="canvas">
+
+  <!-- ============================================================ -->
+  <!-- 01 HOME PAGE -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f0">
+    <div class="frame-label"><span class="fnum">01</span><span class="ftitle">Home Page</span><span class="fsub">— Landing / Marketing</span></div>
+    <div class="board">
+      <!-- Nav -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 44px;border-bottom:1px solid var(--line);">
+        <div style="display:flex;align-items:center;gap:9px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:16px;color:var(--blue-900);">
+          <span class="logo-dot" style="width:28px;height:28px;font-size:13px;">SB</span> SkillBridge AI
+        </div>
+        <div style="display:flex;align-items:center;gap:30px;font-size:13.5px;font-weight:600;color:var(--muted);">
+          <span>For Talent</span><span>For Business</span><span>How it works</span><span>Pricing</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost btn-sm">Log in</button>
+          <button class="btn btn-primary btn-sm">Get started</button>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div style="position:relative;padding:76px 44px 60px;background:linear-gradient(180deg,#F6F9FF 0%,#FFFFFF 100%);overflow:hidden;">
+        <div style="position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(62,123,250,0.16),transparent 70%);"></div>
+        <div style="max-width:640px;position:relative;">
+          <div class="badge badge-blue" style="margin-bottom:18px;">✦ AI-powered matching</div>
+          <h1 style="font-size:44px;line-height:1.12;font-weight:800;color:var(--blue-900);margin:0 0 18px;">Hire verified digital talent, matched by AI.</h1>
+          <p style="font-size:15.5px;color:var(--muted);line-height:1.6;margin:0 0 28px;max-width:520px;">SkillBridge AI connects skilled graduates with local businesses for project-based work — smart matching, verified skills, zero guesswork.</p>
+          <div style="display:flex;gap:12px;">
+            <button class="btn btn-primary">Find talent →</button>
+            <button class="btn btn-outline">I'm looking for work</button>
+          </div>
+          <div style="display:flex;gap:28px;margin-top:38px;">
+            <div><div style="font-weight:800;font-size:20px;color:var(--blue-900);font-family:'Plus Jakarta Sans';">12,400+</div><div style="font-size:11.5px;color:var(--muted);font-weight:600;">Verified freelancers</div></div>
+            <div><div style="font-weight:800;font-size:20px;color:var(--blue-900);font-family:'Plus Jakarta Sans';">3,100+</div><div style="font-size:11.5px;color:var(--muted);font-weight:600;">Businesses hiring</div></div>
+            <div><div style="font-weight:800;font-size:20px;color:var(--blue-900);font-family:'Plus Jakarta Sans';">96%</div><div style="font-size:11.5px;color:var(--muted);font-weight:600;">Match satisfaction</div></div>
+          </div>
+        </div>
+
+        <!-- floating match card -->
+        <div class="card" style="position:absolute; right:60px; top:90px; width:280px; padding:18px; box-shadow:var(--shadow-lg);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);">AI Match Found</span>
+            <span class="badge badge-green">98% fit</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+            <div class="avatar" style="width:38px;height:38px;">SA</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;">Sara Ahmed</div>
+              <div style="font-size:11px;color:var(--muted);">React Developer</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">UI/UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div style="padding:50px 44px;">
+        <div style="text-align:center;margin-bottom:34px;">
+          <div style="font-size:12px;font-weight:700;color:var(--blue-600);letter-spacing:.04em;">HOW IT WORKS</div>
+          <h2 style="font-size:26px;margin:6px 0 0;color:var(--blue-900);">From project brief to delivery in three steps</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+          <div class="card" style="padding:22px;">
+            <div class="stat-icon" style="background:var(--blue-100);margin-bottom:14px;">📝</div>
+            <div style="font-weight:700;font-size:14.5px;margin-bottom:6px;">Post your project</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">Describe what you need — budget, timeline, and required skills.</div>
+          </div>
+          <div class="card" style="padding:22px;">
+            <div class="stat-icon" style="background:var(--blue-100);margin-bottom:14px;">🤖</div>
+            <div style="font-weight:700;font-size:14.5px;margin-bottom:6px;">Get AI-matched talent</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">Our AI ranks verified freelancers by fit, rating, and availability.</div>
+          </div>
+          <div class="card" style="padding:22px;">
+            <div class="stat-icon" style="background:var(--blue-100);margin-bottom:14px;">✅</div>
+            <div style="font-weight:700;font-size:14.5px;margin-bottom:6px;">Hire & track delivery</div>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">Message, manage milestones, and pay securely — all in one place.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div style="padding:26px 44px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#FAFCFF;">
+        <div style="font-size:12px;color:var(--muted-2);">© 2026 SkillBridge AI</div>
+        <div style="display:flex;gap:22px;font-size:12px;color:var(--muted);font-weight:600;">
+          <span>Privacy</span><span>Terms</span><span>Contact</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 02 LOGIN -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f1">
+    <div class="frame-label"><span class="fnum">02</span><span class="ftitle">Login</span><span class="fsub">— Authentication</span></div>
+    <div class="board">
+      <div style="display:flex;min-height:600px;">
+        <!-- left brand panel -->
+        <div style="flex:1;background:linear-gradient(155deg,var(--blue-900),var(--blue-600));padding:52px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;">
+          <div style="position:absolute;bottom:-60px;left:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
+          <div style="display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;position:relative;">
+            <span class="logo-dot" style="background:rgba(255,255,255,0.15);">SB</span> SkillBridge AI
+          </div>
+          <div style="position:relative;">
+            <h2 style="font-size:28px;line-height:1.3;margin:0 0 14px;font-weight:700;">"We hired a verified developer in 48 hours. AI matching actually works."</h2>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:22px;">
+              <div class="avatar" style="width:36px;height:36px;background:rgba(255,255,255,0.18);color:#fff;">HZ</div>
+              <div>
+                <div style="font-size:13px;font-weight:700;">Hina Zafar</div>
+                <div style="font-size:11.5px;color:#C9D6F5;">Founder, Loop Bakery Co.</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;position:relative;">
+            <span style="width:20px;height:4px;border-radius:4px;background:#fff;"></span>
+            <span style="width:8px;height:4px;border-radius:4px;background:rgba(255,255,255,0.3);"></span>
+            <span style="width:8px;height:4px;border-radius:4px;background:rgba(255,255,255,0.3);"></span>
+          </div>
+        </div>
+        <!-- right form -->
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:52px;">
+          <div style="width:100%;max-width:340px;">
+            <h2 style="font-size:24px;margin:0 0 6px;color:var(--blue-900);">Welcome back</h2>
+            <p style="font-size:13px;color:var(--muted);margin:0 0 28px;">Log in to continue to your dashboard.</p>
+
+            <div style="display:flex;gap:10px;margin-bottom:20px;">
+              <button class="btn btn-outline btn-block btn-sm">🌐 Google</button>
+              <button class="btn btn-outline btn-block btn-sm">in LinkedIn</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted-2);font-size:11.5px;">
+              <div style="flex:1;height:1px;background:var(--line);"></div> OR <div style="flex:1;height:1px;background:var(--line);"></div>
+            </div>
+
+            <label style="font-size:12px;font-weight:700;color:var(--ink);">Email address</label>
+            <div style="margin:6px 0 16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;font-size:13px;color:var(--muted-2);">you@company.com</div>
+
+            <label style="font-size:12px;font-weight:700;color:var(--ink);">Password</label>
+            <div style="margin:6px 0 10px;padding:11px 14px;border:1.5px solid var(--blue-500);border-radius:11px;font-size:13px;color:var(--muted-2);box-shadow:0 0 0 3px var(--blue-100);">••••••••••</div>
+
+            <div style="display:flex;justify-content:space-between;margin:6px 0 22px;font-size:12px;">
+              <label style="display:flex;align-items:center;gap:6px;color:var(--muted);"><input type="checkbox" checked style="accent-color:var(--blue-600);"> Remember me</label>
+              <span style="color:var(--blue-600);font-weight:700;cursor:pointer;">Forgot password?</span>
+            </div>
+
+            <button class="btn btn-primary btn-block">Log in</button>
+            <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;">Don't have an account? <span style="color:var(--blue-600);font-weight:700;">Sign up</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 03 STUDENT DASHBOARD -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f2">
+    <div class="frame-label"><span class="fnum">03</span><span class="ftitle">Student / Freelancer Dashboard</span><span class="fsub">— Talent side</span></div>
+    <div class="board">
+      <div class="app">
+        <div class="sidebar">
+          <div class="brand"><span class="logo-dot">SB</span> SkillBridge</div>
+          <div class="side-item active">▦ Dashboard</div>
+          <div class="side-item">📁 My Projects</div>
+          <div class="side-item">🔍 Find Work</div>
+          <div class="side-item">💬 Messages</div>
+          <div class="side-item">💰 Earnings</div>
+          <div class="side-divider"></div>
+          <div class="side-item">👤 Profile</div>
+          <div class="side-item">⚙ Settings</div>
+          <div class="sidebar-bottom">
+            <div class="side-user">
+              <div class="avatar" style="width:32px;height:32px;background:rgba(255,255,255,0.18);color:#fff;">AK</div>
+              <div><div class="name">Aqib Khan</div><div class="role">Web Developer</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="search">🔍 Search projects, skills...</div>
+            <div class="topbar-right">
+              <div class="bell">🔔<span class="dot"></span></div>
+              <div class="avatar" style="width:34px;height:34px;">AK</div>
+            </div>
+          </div>
+          <div class="content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+              <div>
+                <h2 style="margin:0;font-size:20px;color:var(--blue-900);">Welcome back, Aqib 👋</h2>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">You have 3 new AI-matched projects today.</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Browse projects</button>
+            </div>
+
+            <div class="stat-grid">
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:var(--blue-100);">📁</div><span class="stat-delta">+2 new</span></div>
+                <div class="stat-num">5</div><div class="stat-label">Active Projects</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:var(--success-bg);">💰</div><span class="stat-delta">+18%</span></div>
+                <div class="stat-num">Rs 148K</div><div class="stat-label">This Month Earnings</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:#FFF6E5;">⭐</div><span class="stat-delta" style="color:var(--gold);">4.9</span></div>
+                <div class="stat-num">92%</div><div class="stat-label">Profile Completeness</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:var(--blue-100);">📨</div><span class="stat-delta">Pending: 3</span></div>
+                <div class="stat-num">7</div><div class="stat-label">Applications Sent</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;">
+              <div class="card" style="padding:20px;">
+                <div class="section-head"><h3>AI-Recommended Projects</h3><span class="link">View all</span></div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                      <div class="stat-icon" style="background:var(--blue-100);">🛒</div>
+                      <div>
+                        <div style="font-weight:700;font-size:13.5px;">Shopify Store Redesign</div>
+                        <div style="font-size:11.5px;color:var(--muted);">Fixed price · Rs 45,000</div>
+                      </div>
+                    </div>
+                    <span class="badge badge-green">96% match</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                      <div class="stat-icon" style="background:var(--blue-100);">📈</div>
+                      <div>
+                        <div style="font-weight:700;font-size:13.5px;">SEO for Local Bakery</div>
+                        <div style="font-size:11.5px;color:var(--muted);">Monthly · Rs 20,000</div>
+                      </div>
+                    </div>
+                    <span class="badge badge-green">91% match</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                      <div class="stat-icon" style="background:var(--blue-100);">🎨</div>
+                      <div>
+                        <div style="font-weight:700;font-size:13.5px;">Landing Page UI Design</div>
+                        <div style="font-size:11.5px;color:var(--muted);">Fixed price · Rs 30,000</div>
+                      </div>
+                    </div>
+                    <span class="badge badge-blue">84% match</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="padding:20px;">
+                <div class="section-head"><h3>Recent Activity</h3></div>
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                  <div style="display:flex;gap:10px;">
+                    <div class="stat-icon" style="width:30px;height:30px;background:var(--success-bg);font-size:13px;">✓</div>
+                    <div><div style="font-size:12.5px;font-weight:600;">Milestone approved</div><div style="font-size:11px;color:var(--muted);">DukaanBoost Website · 2h ago</div></div>
+                  </div>
+                  <div style="display:flex;gap:10px;">
+                    <div class="stat-icon" style="width:30px;height:30px;background:var(--blue-100);font-size:13px;">💬</div>
+                    <div><div style="font-size:12.5px;font-weight:600;">New message from client</div><div style="font-size:11px;color:var(--muted);">Loop Bakery Co. · 5h ago</div></div>
+                  </div>
+                  <div style="display:flex;gap:10px;">
+                    <div class="stat-icon" style="width:30px;height:30px;background:#FFF6E5;font-size:13px;">⭐</div>
+                    <div><div style="font-size:12.5px;font-weight:600;">New 5-star review</div><div style="font-size:11px;color:var(--muted);">Al-Khidmat Store · 1d ago</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 04 BUSINESS DASHBOARD -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f3">
+    <div class="frame-label"><span class="fnum">04</span><span class="ftitle">Business Dashboard</span><span class="fsub">— SME / Client side</span></div>
+    <div class="board">
+      <div class="app">
+        <div class="sidebar">
+          <div class="brand"><span class="logo-dot">SB</span> SkillBridge</div>
+          <div class="side-item active">▦ Dashboard</div>
+          <div class="side-item">➕ Post a Project</div>
+          <div class="side-item">🧑‍💻 Talent Pool</div>
+          <div class="side-item">💬 Messages</div>
+          <div class="side-item">💳 Payments</div>
+          <div class="side-divider"></div>
+          <div class="side-item">🏢 Company Profile</div>
+          <div class="side-item">⚙ Settings</div>
+          <div class="sidebar-bottom">
+            <div class="side-user">
+              <div class="avatar" style="width:32px;height:32px;background:rgba(255,255,255,0.18);color:#fff;">LB</div>
+              <div><div class="name">Loop Bakery Co.</div><div class="role">Business account</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="search">🔍 Search talent, skills, projects...</div>
+            <div class="topbar-right">
+              <div class="bell">🔔<span class="dot"></span></div>
+              <div class="avatar" style="width:34px;height:34px;">LB</div>
+            </div>
+          </div>
+          <div class="content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+              <div>
+                <h2 style="margin:0;font-size:20px;color:var(--blue-900);">Good morning, Loop Bakery Co. 👋</h2>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">AI found 6 new matches for your open projects.</div>
+              </div>
+              <button class="btn btn-primary btn-sm">+ Post new project</button>
+            </div>
+
+            <div class="stat-grid">
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:var(--blue-100);">📁</div><span class="stat-delta">2 open</span></div>
+                <div class="stat-num">4</div><div class="stat-label">Active Projects</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:var(--success-bg);">💳</div><span class="stat-delta">On budget</span></div>
+                <div class="stat-num">Rs 320K</div><div class="stat-label">Total Spent</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:var(--blue-100);">🧑‍💻</div><span class="stat-delta">+3 this wk</span></div>
+                <div class="stat-num">11</div><div class="stat-label">Hired Talent</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-top"><div class="stat-icon" style="background:#FFF6E5;">📨</div><span class="stat-delta">New: 6</span></div>
+                <div class="stat-num">24</div><div class="stat-label">Applications</div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;">
+              <div class="card" style="padding:20px;">
+                <div class="section-head"><h3>Your Active Projects</h3><span class="link">Manage all</span></div>
+                <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+                  <thead>
+                    <tr style="color:var(--muted);text-align:left;">
+                      <th style="padding:8px 6px;font-weight:600;">Project</th>
+                      <th style="padding:8px 6px;font-weight:600;">Freelancer</th>
+                      <th style="padding:8px 6px;font-weight:600;">Status</th>
+                      <th style="padding:8px 6px;font-weight:600;">Budget</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="border-top:1px solid var(--line);">
+                      <td style="padding:12px 6px;font-weight:600;">Bakery Website Revamp</td>
+                      <td style="padding:12px 6px;">Aqib Khan</td>
+                      <td style="padding:12px 6px;"><span class="badge badge-green">In Progress</span></td>
+                      <td style="padding:12px 6px;">Rs 45,000</td>
+                    </tr>
+                    <tr style="border-top:1px solid var(--line);">
+                      <td style="padding:12px 6px;font-weight:600;">Instagram Ad Campaign</td>
+                      <td style="padding:12px 6px;">Mahnoor Fatima</td>
+                      <td style="padding:12px 6px;"><span class="badge badge-gold">Review</span></td>
+                      <td style="padding:12px 6px;">Rs 15,000</td>
+                    </tr>
+                    <tr style="border-top:1px solid var(--line);">
+                      <td style="padding:12px 6px;font-weight:600;">Logo & Brand Kit</td>
+                      <td style="padding:12px 6px;">— Unassigned —</td>
+                      <td style="padding:12px 6px;"><span class="badge badge-gray">Open</span></td>
+                      <td style="padding:12px 6px;">Rs 12,000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card" style="padding:20px;">
+                <div class="section-head"><h3>Top AI Matches</h3></div>
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;gap:10px;align-items:center;">
+                      <div class="avatar" style="width:34px;height:34px;">SA</div>
+                      <div><div style="font-size:12.5px;font-weight:700;">Sara Ahmed</div><div style="font-size:11px;color:var(--muted);">Web Developer</div></div>
+                    </div>
+                    <span class="badge badge-green">98%</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;gap:10px;align-items:center;">
+                      <div class="avatar" style="width:34px;height:34px;">MF</div>
+                      <div><div style="font-size:12.5px;font-weight:700;">Mahnoor Fatima</div><div style="font-size:11px;color:var(--muted);">Digital Marketer</div></div>
+                    </div>
+                    <span class="badge badge-green">94%</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;gap:10px;align-items:center;">
+                      <div class="avatar" style="width:34px;height:34px;">UR</div>
+                      <div><div style="font-size:12.5px;font-weight:700;">Usman Raza</div><div style="font-size:11px;color:var(--muted);">Graphic Designer</div></div>
+                    </div>
+                    <span class="badge badge-blue">88%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 05 PROJECT DETAILS -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f4">
+    <div class="frame-label"><span class="fnum">05</span><span class="ftitle">Project Details</span><span class="fsub">— Listing view</span></div>
+    <div class="board">
+      <div style="padding:36px 44px;">
+        <div style="font-size:12px;color:var(--muted-2);margin-bottom:14px;">Talent Pool &nbsp;/&nbsp; Web Development &nbsp;/&nbsp; <span style="color:var(--blue-700);font-weight:600;">Bakery Website Revamp</span></div>
+        <div style="display:grid;grid-template-columns:1.8fr 1fr;gap:24px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <h2 style="font-size:24px;margin:0 0 8px;color:var(--blue-900);">Bakery Website Revamp</h2>
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <span class="badge badge-green">Open</span>
+                  <span style="font-size:12.5px;color:var(--muted);">Posted 2 days ago · 12 proposals</span>
+                </div>
+              </div>
+              <button class="btn btn-primary">Apply Now</button>
+            </div>
+
+            <div class="card" style="padding:18px;margin:22px 0;display:flex;gap:26px;">
+              <div><div style="font-size:11px;color:var(--muted);font-weight:600;">BUDGET</div><div style="font-weight:800;color:var(--blue-900);font-size:15px;">Rs 45,000</div></div>
+              <div><div style="font-size:11px;color:var(--muted);font-weight:600;">TIMELINE</div><div style="font-weight:800;color:var(--blue-900);font-size:15px;">3 Weeks</div></div>
+              <div><div style="font-size:11px;color:var(--muted);font-weight:600;">TYPE</div><div style="font-weight:800;color:var(--blue-900);font-size:15px;">Fixed Price</div></div>
+              <div><div style="font-size:11px;color:var(--muted);font-weight:600;">EXPERIENCE</div><div style="font-weight:800;color:var(--blue-900);font-size:15px;">Intermediate</div></div>
+            </div>
+
+            <h3 style="font-size:15px;color:var(--blue-900);">Project Description</h3>
+            <p style="font-size:13.5px;color:var(--muted);line-height:1.7;">We're looking for a web developer to redesign our bakery's website with online ordering, a responsive product catalog, and improved mobile experience. Should integrate with our existing inventory sheet and support easy content updates for our team.</p>
+
+            <h3 style="font-size:15px;color:var(--blue-900);margin-top:22px;">Skills Required</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <span class="tag">React</span><span class="tag">Shopify</span><span class="tag">UI Design</span><span class="tag">Responsive Dev</span><span class="tag">Payment Integration</span>
+            </div>
+
+            <h3 style="font-size:15px;color:var(--blue-900);margin-top:26px;">Proposals (12)</h3>
+            <div class="card" style="padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;gap:12px;align-items:center;">
+                <div class="avatar" style="width:36px;height:36px;">SA</div>
+                <div>
+                  <div style="font-weight:700;font-size:13px;">Sara Ahmed <span class="badge badge-green" style="margin-left:6px;">98% match</span></div>
+                  <div style="font-size:11.5px;color:var(--muted);">Bid: Rs 42,000 · Delivery in 18 days</div>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm">View Proposal</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="padding:20px;margin-bottom:16px;">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px;">ABOUT THE CLIENT</div>
+              <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+                <div class="avatar" style="width:40px;height:40px;">LB</div>
+                <div><div style="font-weight:700;font-size:13.5px;">Loop Bakery Co.</div><div style="font-size:11.5px;color:var(--muted);">Karachi, Pakistan</div></div>
+              </div>
+              <div style="font-size:12.5px;color:var(--muted);line-height:1.8;">
+                ✔ Payment verified<br>
+                ⭐ 4.8 rating (9 projects posted)<br>
+                💬 Usually responds in 2 hrs
+              </div>
+            </div>
+            <div class="card" style="padding:20px;background:var(--blue-50);border-color:var(--blue-100);">
+              <div style="font-size:12px;font-weight:700;color:var(--blue-700);margin-bottom:8px;">🤖 AI INSIGHT</div>
+              <div style="font-size:12.5px;color:var(--blue-900);line-height:1.7;">Your skills match 91% of this project's requirements. Applying within 24h increases your shortlist chance by 3x.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 06 AI TALENT MATCHING -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f5">
+    <div class="frame-label"><span class="fnum">06</span><span class="ftitle">AI Talent Matching</span><span class="fsub">— Core AI feature</span></div>
+    <div class="board">
+      <div style="padding:36px 44px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h2 style="font-size:22px;margin:0;color:var(--blue-900);">AI Matches for "Bakery Website Revamp"</h2>
+          <button class="btn btn-outline btn-sm">⚙ Adjust criteria</button>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 22px;">Ranked by skill fit, rating, past performance and availability.</p>
+
+        <div style="display:flex;gap:10px;margin-bottom:22px;">
+          <span class="tag" style="background:var(--blue-700);color:#fff;border-color:var(--blue-700);">All (28)</span>
+          <span class="tag">Top rated</span>
+          <span class="tag">Available now</span>
+          <span class="tag">Under Rs 40,000</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+
+          <div class="card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:16px;align-items:center;">
+              <div class="ring-wrap">
+                <svg width="58" height="58"><circle cx="29" cy="29" r="24" stroke="#E7EFFE" stroke-width="6" fill="none"/><circle cx="29" cy="29" r="24" stroke="#12A150" stroke-width="6" fill="none" stroke-dasharray="150.8" stroke-dashoffset="3" stroke-linecap="round"/></svg>
+                <span class="ring-label" style="font-size:13px;">98%</span>
+              </div>
+              <div class="avatar" style="width:44px;height:44px;">SA</div>
+              <div>
+                <div style="font-weight:700;font-size:14px;">Sara Ahmed <span class="badge badge-blue" style="margin-left:4px;">Verified</span></div>
+                <div style="font-size:12px;color:var(--muted);margin:2px 0;">React & Shopify Developer · Karachi</div>
+                <div style="display:flex;gap:6px;">
+                  <span class="tag">React</span><span class="tag">Shopify</span><span class="tag">UI/UX</span>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stars">★★★★★ <span style="color:var(--ink);font-weight:700;">4.9</span></div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">Rs 3,500/hr · Rs 42,000 bid</div>
+              <button class="btn btn-primary btn-sm">Invite to project</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:16px;align-items:center;">
+              <div class="ring-wrap">
+                <svg width="58" height="58"><circle cx="29" cy="29" r="24" stroke="#E7EFFE" stroke-width="6" fill="none"/><circle cx="29" cy="29" r="24" stroke="#3E7BFA" stroke-width="6" fill="none" stroke-dasharray="150.8" stroke-dashoffset="17" stroke-linecap="round"/></svg>
+                <span class="ring-label" style="font-size:13px;">89%</span>
+              </div>
+              <div class="avatar" style="width:44px;height:44px;">UR</div>
+              <div>
+                <div style="font-weight:700;font-size:14px;">Usman Raza <span class="badge badge-blue" style="margin-left:4px;">Verified</span></div>
+                <div style="font-size:12px;color:var(--muted);margin:2px 0;">Frontend Developer · Lahore</div>
+                <div style="display:flex;gap:6px;">
+                  <span class="tag">Vue</span><span class="tag">WordPress</span><span class="tag">Figma</span>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stars">★★★★★ <span style="color:var(--ink);font-weight:700;">4.7</span></div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">Rs 2,800/hr · Rs 38,500 bid</div>
+              <button class="btn btn-outline btn-sm">Invite to project</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:16px;align-items:center;">
+              <div class="ring-wrap">
+                <svg width="58" height="58"><circle cx="29" cy="29" r="24" stroke="#E7EFFE" stroke-width="6" fill="none"/><circle cx="29" cy="29" r="24" stroke="#F5A623" stroke-width="6" fill="none" stroke-dasharray="150.8" stroke-dashoffset="45" stroke-linecap="round"/></svg>
+                <span class="ring-label" style="font-size:13px;">72%</span>
+              </div>
+              <div class="avatar" style="width:44px;height:44px;">MK</div>
+              <div>
+                <div style="font-weight:700;font-size:14px;">Maria Khan</div>
+                <div style="font-size:12px;color:var(--muted);margin:2px 0;">Full-stack Developer · Islamabad</div>
+                <div style="display:flex;gap:6px;">
+                  <span class="tag">Node.js</span><span class="tag">MongoDB</span>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stars">★★★★☆ <span style="color:var(--ink);font-weight:700;">4.3</span></div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0 10px;">Rs 2,500/hr · Rs 35,000 bid</div>
+              <button class="btn btn-outline btn-sm">Invite to project</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 07 PROFILE -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f6">
+    <div class="frame-label"><span class="fnum">07</span><span class="ftitle">Profile</span><span class="fsub">— Freelancer public profile</span></div>
+    <div class="board">
+      <div style="height:110px;background:linear-gradient(120deg,var(--blue-700),var(--blue-500));"></div>
+      <div style="padding:0 44px 36px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-46px;">
+          <div style="display:flex;gap:16px;align-items:flex-end;">
+            <div class="avatar" style="width:92px;height:92px;font-size:26px;border:4px solid #fff;box-shadow:var(--shadow-md);">SA</div>
+            <div style="padding-bottom:6px;">
+              <div style="font-size:19px;font-weight:800;color:var(--blue-900);display:flex;align-items:center;gap:8px;">Sara Ahmed <span class="badge badge-blue">✓ Verified</span></div>
+              <div style="font-size:13px;color:var(--muted);">React & Shopify Developer · Karachi, Pakistan</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;padding-bottom:6px;">
+            <button class="btn btn-outline btn-sm">Message</button>
+            <button class="btn btn-primary btn-sm">Invite to Project</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:26px;margin-top:26px;border-bottom:1px solid var(--line);padding-bottom:14px;font-size:13px;font-weight:700;color:var(--muted);">
+          <span style="color:var(--blue-700);border-bottom:2px solid var(--blue-700);padding-bottom:14px;">Overview</span>
+          <span>Portfolio</span><span>Reviews</span><span>Skills</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.7fr 1fr;gap:22px;margin-top:22px;">
+          <div>
+            <h3 style="font-size:15px;color:var(--blue-900);">About</h3>
+            <p style="font-size:13.5px;color:var(--muted);line-height:1.7;">BanoQabil graduate with 2+ years building responsive websites and e-commerce stores for local Pakistani businesses. Focused on clean UI, fast load times, and reliable delivery.</p>
+
+            <h3 style="font-size:15px;color:var(--blue-900);margin-top:22px;">Portfolio</h3>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;">
+              <div style="height:90px;border-radius:12px;background:var(--blue-100);"></div>
+              <div style="height:90px;border-radius:12px;background:var(--blue-50);border:1px solid var(--blue-100);"></div>
+              <div style="height:90px;border-radius:12px;background:var(--blue-100);"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="padding:18px;margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;"><span style="color:var(--muted);">Projects completed</span><b>34</b></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;"><span style="color:var(--muted);">On-time delivery</span><b>97%</b></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;"><span style="color:var(--muted);">Response time</span><b>~2 hrs</b></div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;"><span style="color:var(--muted);">Repeat clients</span><b>62%</b></div>
+            </div>
+            <div class="card" style="padding:18px;">
+              <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;">SKILLS</div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <span class="tag">React</span><span class="tag">Shopify</span><span class="tag">Node.js</span><span class="tag">Figma</span><span class="tag">SEO Basics</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- 08 REVIEWS -->
+  <!-- ============================================================ -->
+  <div class="frame" id="f7">
+    <div class="frame-label"><span class="fnum">08</span><span class="ftitle">Reviews</span><span class="fsub">— Ratings & feedback</span></div>
+    <div class="board">
+      <div style="padding:36px 44px;">
+        <h2 style="font-size:20px;margin:0 0 20px;color:var(--blue-900);">Reviews for Sara Ahmed</h2>
+        <div style="display:grid;grid-template-columns:280px 1fr;gap:30px;">
+          <div class="card" style="padding:22px;text-align:center;">
+            <div style="font-size:42px;font-weight:800;color:var(--blue-900);font-family:'Plus Jakarta Sans';">4.9</div>
+            <div class="stars" style="font-size:16px;">★★★★★</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">Based on 34 reviews</div>
+            <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--muted);width:14px;">5</span><div style="flex:1;height:6px;background:var(--blue-50);border-radius:6px;"><div style="width:88%;height:6px;background:var(--gold);border-radius:6px;"></div></div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--muted);width:14px;">4</span><div style="flex:1;height:6px;background:var(--blue-50);border-radius:6px;"><div style="width:9%;height:6px;background:var(--gold);border-radius:6px;"></div></div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--muted);width:14px;">3</span><div style="flex:1;height:6px;background:var(--blue-50);border-radius:6px;"><div style="width:3%;height:6px;background:var(--gold);border-radius:6px;"></div></div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--muted);width:14px;">2</span><div style="flex:1;height:6px;background:var(--blue-50);border-radius:6px;"><div style="width:0%;height:6px;background:var(--gold);border-radius:6px;"></div></div></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--muted);width:14px;">1</span><div style="flex:1;height:6px;background:var(--blue-50);border-radius:6px;"><div style="width:0%;height:6px;background:var(--gold);border-radius:6px;"></div></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="padding:18px;">
+              <div style="display:flex;justify-content:space-between;">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <div class="avatar" style="width:34px;height:34px;">LB</div>
+                  <div><div style="font-weight:700;font-size:13px;">Loop Bakery Co.</div><div class="stars">★★★★★</div></div>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted-2);">3 days ago</div>
+              </div>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:10px 0 0;">Sara delivered our website redesign ahead of schedule with excellent communication throughout. Highly recommended for e-commerce projects.</p>
+              <div class="tag" style="margin-top:10px;">Bakery Website Revamp</div>
+            </div>
+            <div class="card" style="padding:18px;">
+              <div style="display:flex;justify-content:space-between;">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <div class="avatar" style="width:34px;height:34px;">AR</div>
+                  <div><div style="font-weight:700;font-size:13px;">Al-Khidmat Store</div><div class="stars">★★★★★</div></div>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted-2);">2 weeks ago</div>
+              </div>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:10px 0 0;">Great attention to detail on the product catalog page. Would definitely hire again for future projects.</p>
+              <div class="tag" style="margin-top:10px;">Catalog Page Build</div>
+            </div>
+            <div class="card" style="padding:18px;">
+              <div style="display:flex;justify-content:space-between;">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <div class="avatar" style="width:34px;height:34px;">NF</div>
+                  <div><div style="font-weight:700;font-size:13px;">Noor Fashion House</div><div class="stars">★★★★☆</div></div>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted-2);">1 month ago</div>
+              </div>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:10px 0 0;">Good work overall, slight delay on final delivery but quality made up for it.</p>
+              <div class="tag" style="margin-top:10px;">Shopify Storefront</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function scrollToFrame(i){
+    document.getElementById('f'+i).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+</script>
+</body>
+</html>
